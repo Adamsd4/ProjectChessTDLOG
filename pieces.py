@@ -13,6 +13,24 @@ class PieceInfo:
     symbol_to_type_dict = {"p": pawn, "n": knight, "b": bishop, "r": rook, "q": queen, "k": king, "_": empty}
     type_to_symbol_dict = {pawn: "p", knight: "n", bishop: "b", rook: "r", queen: "q", king: "k", empty: "_"}
 
+    white_pawn = pawn + white
+    black_pawn = pawn + black
+    white_knight = knight + white
+    black_knight = knight + black
+    white_bishop = bishop + white
+    black_bishop = bishop + black
+    white_rook = rook + white
+    black_rook = rook + black
+    white_queen = queen + white
+    black_queen = queen + black
+    white_king = king + white
+    black_king = king + black
+
+    promotion_option = {knight, bishop, rook, queen}
+    piece_types = {pawn, knight, bishop, rook, queen, king}
+    white_pieces = {white_pawn, white_knight, white_bishop, white_rook, white_queen, white_king}
+    black_pieces = {black_pawn, black_knight, black_bishop, black_rook, black_queen, black_king}
+
     @staticmethod
     def get_color(piece:int):
         return piece - (piece % 8)
@@ -20,6 +38,10 @@ class PieceInfo:
     @staticmethod
     def get_type(piece: int):
         return piece % 8
+
+    @staticmethod
+    def opponent_color(color):
+        return 24 - color
 
     @staticmethod
     def symbol_to_color(piece:str) -> int:
@@ -35,14 +57,14 @@ class PieceInfo:
         return piece_char if PieceInfo.get_color(piece) == PieceInfo.black else piece_char.upper()
 
     @staticmethod
-    def get_valid_moves(piece, board, x, y):
+    def get_valid_moves(piece, board, x, y, en_passant_file, all_threat=False):
         piece_type = PieceInfo.get_type(piece)
         valid_moves = []
 
         if piece_type == PieceInfo.king:
             valid_moves = PieceInfo.get_king_moves(piece, board, x, y)
         elif piece_type == PieceInfo.pawn:
-            valid_moves = PieceInfo.get_pawn_moves(piece, board, x, y)
+            valid_moves = PieceInfo.get_pawn_moves(piece, board, x, y, en_passant_file, all_threat)
         elif piece_type == PieceInfo.knight:
             valid_moves = PieceInfo.get_knight_moves(piece, board, x, y)
         elif piece_type == PieceInfo.bishop:
@@ -103,11 +125,12 @@ class PieceInfo:
         return valid_moves
 
     @staticmethod
-    def get_pawn_moves(piece, board, x, y):
+    def get_pawn_moves(piece, board, x, y, en_passant_file, all_threat):
         valid_moves = []
         is_white =  PieceInfo.get_color(piece) == PieceInfo.white
         forward = -1 if is_white else 1
         first_row = 6 if is_white else 1
+        can_en_passant = 3 == y if is_white else 4 == y
 
         if board[x][y+forward] == PieceInfo.empty:
             valid_moves.append((x, y+forward))
@@ -118,11 +141,11 @@ class PieceInfo:
         opponent_color = PieceInfo.opponent_color(PieceInfo.get_color(piece))
 
         if x > 0:
-            if PieceInfo.get_color(board[x - 1][y + forward]) == opponent_color:
+            if PieceInfo.get_color(board[x - 1][y + forward]) == opponent_color or (can_en_passant and en_passant_file == x-1) or all_threat:
                 valid_moves.append((x - 1, y + forward))
 
         if x < 7:
-            if PieceInfo.get_color(board[x + 1][y + forward]) == opponent_color:
+            if PieceInfo.get_color(board[x + 1][y + forward]) == opponent_color or (can_en_passant and en_passant_file == x+1) or all_threat:
                 valid_moves.append((x + 1, y + forward))
 
         return  valid_moves

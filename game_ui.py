@@ -219,15 +219,7 @@ class BoardView(QGraphicsView):
             pixmap = QPixmap(path)
 
             if pixmap.isNull():
-                pixmap = QPixmap(self.square_size, self.square_size)
-                pixmap.fill(Qt.GlobalColor.transparent)
-                painter = QPainter(pixmap)
-                painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-                painter.setBrush(QBrush(QColor(220, 50, 50)))
-                painter.setPen(Qt.PenStyle.NoPen)
-                margin = int(self.square_size * 0.15)
-                painter.drawEllipse(margin, margin, self.square_size - 2 * margin, self.square_size - 2 * margin)
-                painter.end()
+                pixmap = self.get_circle_pixmap(QColor(220, 50, 50))
             else:
                 pixmap = pixmap.scaled(self.square_size, self.square_size, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
 
@@ -235,11 +227,26 @@ class BoardView(QGraphicsView):
 
         return self.pixmap_cache[piece]
 
-    def sync_board(self, board):
-        for item in list(self.scene.items()):
-            if isinstance(item, PieceItem):
-                self.scene.removeItem(item)
+    def get_circle_pixmap(self, color):
+        pixmap = QPixmap(self.square_size, self.square_size)
+        pixmap.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(pixmap)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setBrush(QBrush(color))
+        painter.setPen(Qt.PenStyle.NoPen)
+        margin = int(self.square_size * 0.15)
+        painter.drawEllipse(margin, margin, self.square_size - 2 * margin, self.square_size - 2 * margin)
+        painter.end()
+        return pixmap
 
+    def sync_board(self, board):
+        self.draw_board(board)
+
+    def draw_board(self, board):
+        for item in list(self.scene.items()):
+                    if isinstance(item, PieceItem):
+                        self.scene.removeItem(item)
+        
         for x in range(8):
             for y in range(8):
                 piece = board[x][y]
@@ -247,6 +254,14 @@ class BoardView(QGraphicsView):
                     pixmap = self.get_piece_pixmap(piece)
                     item = PieceItem(pixmap, col=x, row=y, square_size=self.square_size)
                     self.scene.addItem(item)
+
+    def draw_valid_moves(self, valid_moves, board):
+        for (x, y) in valid_moves:
+            if board[x][y] == PieceInfo.empty:
+                pass # dessiner un rond
+            else:
+                pass # dessiner un plus grand rond
+
 
     def resizeEvent(self, event):
         """Adapte le plateau à la fenêtre tout en conservant le ratio carré."""

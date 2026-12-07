@@ -1,6 +1,6 @@
 import sys
 
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QBrush, QColor, QPainter, QPixmap
 from PyQt6.QtWidgets import (
     QApplication,
@@ -23,36 +23,40 @@ class GameController:
         
         self.selected_piece_pos = None
         self.valid_moves = []
-
-        self.init_board()
+        self.unselect_on_release = False
 
         self.view.scene.left_clicked.connect(self.on_left_click)
         self.view.scene.right_clicked.connect(self.on_right_click)
         self.view.scene.piece_released.connect(self.on_release)
 
-    def init_board(self):
-        for y in range(8):
-            for x in range(8):
-                piece = self.board.board[x][y]
-                if piece != PieceInfo.empty:
-                    self.view.add_piece(piece, x, y)
+        self.view.sync_board(self.board.board)
+
+    def request_sync(self):
+        """Attend la fin de l'événement souris Qt avant de reconstruire les pièces."""
+        QTimer.singleShot(0, lambda: self.view.sync_board(self.board.board))
 
     def on_left_click(self, pos):
         if self.selected_piece_pos is None:
             self.select_piece(pos)
+            self.unselect_on_release = False
         elif pos == self.selected_piece_pos:
-            self.unselect()
+            self.unselect_on_release = True
         else:
+            self.unselect_on_release = False
             self.place_piece(pos)
 
     def on_release(self, pos):
-        if self.select_piece is None:
+        if self.selected_piece_pos is None:
             return
 
         if pos in self.valid_moves:
             self.place_piece(pos)
+        elif pos == self.selected_piece_pos and self.unselect_on_release:
+            self.unselect()
+            self.request_sync()
         else:
-            self.move_visual_piece(self.selected_piece_pos, self.selected_piece_pos)
+            self.unselect_on_release = False
+            self.request_sync()
 
     def on_right_click(self):
         self.unselect()
@@ -67,6 +71,7 @@ class GameController:
     def unselect(self):
         self.selected_piece_pos = None
         self.valid_moves = []
+        self.unselect_on_release = False
 
     def place_piece(self, target_pos):
         if self.selected_piece_pos is None:
@@ -75,10 +80,8 @@ class GameController:
         if target_pos in self.valid_moves:
             move = Move(self.selected_piece_pos, target_pos, self.board.board)
             self.board.update_position(move)
-
-            self.remove_visual_piece(target_pos)
-            self.move_visual_piece(self.selected_piece_pos, target_pos)
             self.unselect()
+            self.request_sync()
         else:
             piece = self.board.board[target_pos[0]][target_pos[1]]
 
@@ -86,27 +89,6 @@ class GameController:
                 self.select_piece(target_pos)
             else:
                 self.unselect()
-
-    def get_piece_from_pos(self, pos):
-        for item in self.view.scene.items():
-            if isinstance(item, PieceItem) and item.current_square == pos:
-                return item
-        return None
-
-    def move_visual_piece(self, start_pos, target_pos):
-        piece = self.get_piece_from_pos(start_pos)
-        if piece is not None:
-            x, y = self.view.scene.square_to_pixel(target_pos[0], target_pos[1])
-            piece.setPos(x, y)
-            piece.current_square = target_pos
-
-    def remove_visual_piece(self, pos):
-        if pos == self.selected_piece_pos:
-            return
-        captured_piece = self.get_piece_from_pos(pos)
-        if captured_piece is not None:
-            self.view.scene.removeItem(captured_piece)
-
 
 
 class BoardScene(QGraphicsScene):
@@ -155,26 +137,9 @@ class BoardScene(QGraphicsScene):
 class PieceItem(QGraphicsPixmapItem):
     z_max = 1
 
-    def __init__(self, image_path: str, col: int, row: int, square_size: int =100):
-        pixmap = QPixmap(image_path)
-
-        # Fallback visuel si le fichier PNG est introuvable
-        if pixmap.isNull():
-            pixmap = QPixmap(square_size, square_size)
-            pixmap.fill(Qt.GlobalColor.transparent)
-            painter = QPainter(pixmap)
-            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-            painter.setBrush(QBrush(QColor(220, 50, 50)))
-            painter.setPen(Qt.PenStyle.NoPen)
-            margin = int(square_size * 0.15)
-            painter.drawEllipse(margin, margin, square_size - 2 * margin, square_size - 2 * margin)
-            painter.end()
-        else:
-            pixmap = pixmap.scaled(square_size, square_size, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
-
+    def __init__(self, pixmap: QPixmap, col: int, row: int, square_size: int =100):
         super().__init__(pixmap)
         self.square_size = square_size
-        self.current_square = (col, row)
         self.setPos(col * square_size, row * square_size)
 
         # Déplacement natif à la souris + détection stricte sur les pixels non transparents
@@ -219,6 +184,8 @@ class BoardView(QGraphicsView):
         self.scene = BoardScene(square_size=square_size)
         self.setScene(self.scene)
 
+        self.pixmap_cache: dict[int, QPixmap] = {}
+
         # Paramètres de rendu : lissage + suppression des traînées lors du glisser-déposer
         self.setRenderHints(
             QPainter.RenderHint.Antialiasing
@@ -245,10 +212,41 @@ class BoardView(QGraphicsView):
             PieceInfo.white_pawn: "images/neo/wp.png"
         }
 
-    def add_piece(self, piece, col, row):
-        piece = PieceItem(self.images[piece], col=col, row=row, square_size=self.square_size)
-        self.scene.addItem(piece)
-        return piece
+    def get_piece_pixmap(self, piece: int) -> QPixmap:
+        """Charge et redimensionne chaque image une seule fois en mémoire."""
+        if piece not in self.pixmap_cache:
+            path = self.images.get(piece, "")
+            pixmap = QPixmap(path)
+
+            if pixmap.isNull():
+                pixmap = QPixmap(self.square_size, self.square_size)
+                pixmap.fill(Qt.GlobalColor.transparent)
+                painter = QPainter(pixmap)
+                painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+                painter.setBrush(QBrush(QColor(220, 50, 50)))
+                painter.setPen(Qt.PenStyle.NoPen)
+                margin = int(self.square_size * 0.15)
+                painter.drawEllipse(margin, margin, self.square_size - 2 * margin, self.square_size - 2 * margin)
+                painter.end()
+            else:
+                pixmap = pixmap.scaled(self.square_size, self.square_size, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
+
+            self.pixmap_cache[piece] = pixmap
+
+        return self.pixmap_cache[piece]
+
+    def sync_board(self, board):
+        for item in list(self.scene.items()):
+            if isinstance(item, PieceItem):
+                self.scene.removeItem(item)
+
+        for x in range(8):
+            for y in range(8):
+                piece = board[x][y]
+                if PieceInfo.get_color(piece) != PieceInfo.empty:
+                    pixmap = self.get_piece_pixmap(piece)
+                    item = PieceItem(pixmap, col=x, row=y, square_size=self.square_size)
+                    self.scene.addItem(item)
 
     def resizeEvent(self, event):
         """Adapte le plateau à la fenêtre tout en conservant le ratio carré."""

@@ -1,6 +1,6 @@
-from board import Board
 from move import Move
 from pieces import PieceInfo
+from position import Position
 
 
 def draw(plt, moves = None):
@@ -15,7 +15,7 @@ def draw(plt, moves = None):
 
 
 if __name__ == "__main__":
-    board = Board()
+    board = Position()
 
     while True:
         draw(board.board)

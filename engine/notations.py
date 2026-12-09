@@ -1,8 +1,8 @@
-from board import BoardInfo
-from game import Game, Node
-from move import Move
-from pieces import PieceInfo
-from position import Position
+from engine.board import BoardInfo
+from engine.game import Game, Node
+from engine.move import Move
+from engine.pieces import PieceInfo
+from engine.position import Position
 
 
 def get_move_from_notation(position: Position, algebraic_move: str):
@@ -87,15 +87,22 @@ def get_notation_from_move(position: Position, move: Move):
         ambiguity = False
         same_col = False
         same_row = False
-        fake_piece = PieceInfo.get_piece(PieceInfo.get_type(piece), PieceInfo.opponent_color(PieceInfo.get_color(piece)))
-        valid_moves = PieceInfo.get_valid_moves(fake_piece, position.board, move.target_pos[0], move.target_pos[1], position.en_passant_file)
-        for x, y in valid_moves:
-            if (x, y) != move.start_pos and PieceInfo.get_type(piece) == PieceInfo.get_type(position.board[x][y]):
-                ambiguity = True
-                if x == move.start_pos[0]:
-                    same_col = True
-                if y == move.start_pos[1]:
-                    same_row = True
+        all_moves = position.get_all_moves()
+
+        for possible_move in all_moves:
+            if possible_move.start_pos == move.start_pos:
+                continue
+            if possible_move.target_pos != move.target_pos:
+                continue
+            if PieceInfo.get_type(position.board[possible_move.start_pos[0]][possible_move.start_pos[1]]) != PieceInfo.get_type(piece):
+                continue
+
+            ambiguity = True
+            if possible_move.start_pos[0] == move.start_pos[0]:
+                same_col = True
+            if possible_move.start_pos[1] == move.start_pos[1]:
+                same_row = True
+
         if ambiguity and same_row and same_col:
             algebraic_move += BoardInfo.column_to_symbol(move.start_pos[0]) + BoardInfo.row_to_symbol(move.start_pos[1])
         elif ambiguity and same_col:

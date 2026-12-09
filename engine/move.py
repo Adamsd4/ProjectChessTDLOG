@@ -1,4 +1,4 @@
-from pieces import PieceInfo
+from engine.pieces import PieceInfo
 
 
 class Move:

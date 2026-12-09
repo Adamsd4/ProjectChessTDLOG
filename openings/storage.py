@@ -1,7 +1,7 @@
 import json
 
-from game import Game
-from utility import get_game_from_pgn, get_pgn_from_game
+from engine.game import Game
+from engine.notations import get_game_from_pgn, get_pgn_from_game
 
 
 def write_game_to_json(game: Game, filename: str):

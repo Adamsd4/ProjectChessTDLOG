@@ -1,6 +1,6 @@
-from move import Move
-from pieces import PieceInfo
-from position import Position
+from engine.move import Move
+from engine.pieces import PieceInfo
+from engine.position import Position
 
 
 def draw(plt, moves = None):

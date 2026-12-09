@@ -82,11 +82,6 @@ def get_notation_from_move(position: Position, move: Move):
     if PieceInfo.get_type(piece) != PieceInfo.pawn:
         algebraic_move += PieceInfo.get_symbol(piece).upper()
 
-    if position.board[move.target_pos[0]][move.target_pos[1]] != PieceInfo.empty or move.en_passant:
-        if PieceInfo.get_type(piece) == PieceInfo.pawn:
-            algebraic_move += BoardInfo.column_to_symbol(move.start_pos[0])
-        algebraic_move += "x"
-
     # Rajouter move ambigue
     if PieceInfo.get_type(piece) != PieceInfo.pawn and PieceInfo.get_type(piece) != PieceInfo.king:
         ambiguity = False
@@ -108,6 +103,10 @@ def get_notation_from_move(position: Position, move: Move):
         elif ambiguity:
             algebraic_move += BoardInfo.column_to_symbol(move.start_pos[0])
 
+    if position.board[move.target_pos[0]][move.target_pos[1]] != PieceInfo.empty or move.en_passant:
+            if PieceInfo.get_type(piece) == PieceInfo.pawn:
+                algebraic_move += BoardInfo.column_to_symbol(move.start_pos[0])
+            algebraic_move += "x"
 
     algebraic_move += BoardInfo.column_to_symbol(move.target_pos[0]) + BoardInfo.row_to_symbol(move.target_pos[1])
 

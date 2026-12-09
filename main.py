@@ -1,5 +1,6 @@
-from board import Board
+from move import Move
 from pieces import PieceInfo
+from position import Position
 
 
 def draw(plt, moves = None):
@@ -14,7 +15,7 @@ def draw(plt, moves = None):
 
 
 if __name__ == "__main__":
-    board = Board("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq")
+    board = Position()
 
     while True:
         draw(board.board)
@@ -35,6 +36,5 @@ if __name__ == "__main__":
             x2 = int(input("target_pos x : "))
             y2 = int(input("target_pos y : "))
 
-        board.make_move((x1, y1), (x2, y2))
-        board.update_castling_rights(board.board[x2][y2], (x1, y1), (x2, y2))
-        board.change_turn()
+        move = Move((x1, y1), (x2, y2), board.board)
+        board.update_position(move)

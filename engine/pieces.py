@@ -32,6 +32,10 @@ class PieceInfo:
     black_pieces = {black_pawn, black_knight, black_bishop, black_rook, black_queen, black_king}  # noqa: RUF012
 
     @staticmethod
+    def get_piece(piece_type, color):
+        return piece_type + color
+
+    @staticmethod
     def get_color(piece:int):
         return piece - (piece % 8)
 

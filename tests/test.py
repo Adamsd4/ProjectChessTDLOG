@@ -2,12 +2,12 @@ import time
 
 import chess
 
-from board import BoardInfo
-from game import Game
-from move import Move
-from pieces import PieceInfo
-from position import CurrentState, Position
-from utility import get_move_from_notation, get_notation_from_move
+from engine.board import BoardInfo
+from engine.game import Game
+from engine.move import Move
+from engine.notations import get_move_from_notation, get_notation_from_move
+from engine.pieces import PieceInfo
+from engine.position import CurrentState, Position
 
 
 def get_transpose(plt):

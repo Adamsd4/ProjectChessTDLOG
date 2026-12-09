@@ -6,9 +6,9 @@ class Card:
     success_bonus = 10      # Bien : score + 10
     growth = 2.5            # à partir du score 20, délai * 2.5 tous les 10 points
 
-    def __init__(self, id_board, expected_move):
+    def __init__(self, id_board, id_solution):
         self.id_board = id_board                 # échiquier donné (Board)
-        self.expected_move = expected_move  # ((x1, y1), (x2, y2))
+        self.id_solution = id_solution           # solution donnée (Solution)
         self.score = 0
         self.next_review = datetime.now()
 
@@ -20,10 +20,11 @@ class Card:
             return timedelta(minutes=10)
         return timedelta(days=Card.growth ** ((score - 20) / 10))
 
-    def answer(self, start, target, now=None):
-        now = now if now is not None else datetime.now()
+    def answer(self, id_answer, now=None):
+        if now is None:
+            now = datetime.now()
 
-        success = (tuple(start), tuple(target)) == (tuple(self.expected_move[0]), tuple(self.expected_move[1]))
+        success = id_answer == self.id_solution
 
         if success:
             self.score = min(Card.max_score, self.score + Card.success_bonus)  # Bien

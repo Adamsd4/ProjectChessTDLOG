@@ -1,6 +1,6 @@
-from board import BoardInfo
-from move import Move
-from position import Position
+from engine.board import BoardInfo
+from engine.move import Move
+from engine.position import Position
 
 
 class Game:

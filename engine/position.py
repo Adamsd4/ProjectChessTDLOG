@@ -1,6 +1,6 @@
-from board import BoardInfo
-from move import Move
-from pieces import PieceInfo
+from engine.board import BoardInfo
+from engine.move import Move
+from engine.pieces import PieceInfo
 
 
 class Position:

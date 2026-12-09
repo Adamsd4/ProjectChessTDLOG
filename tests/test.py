@@ -59,6 +59,12 @@ def game_test_with_move_notation():
     while True:
         draw(game_test.position.board)
 
+        all_moves = game_test.position.get_all_moves()
+        all_moves_notation = []
+        for m in all_moves:
+            all_moves_notation.append(get_notation_from_move(game_test.position, m))
+        print(all_moves_notation)
+
         move_notation = input("move notation: ")
         move = get_move_from_notation(game_test.position, move_notation)
         while move is None:

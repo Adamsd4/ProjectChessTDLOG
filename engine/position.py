@@ -98,6 +98,8 @@ class Position:
         self.white_to_move = not self.white_to_move
         self.move_color = PieceInfo.white if self.white_to_move else PieceInfo.black
 
+        self.check_end_game()
+
         if self.white_to_move:
             self.nb_moves += 1
         self.half_moves += 1
@@ -244,7 +246,7 @@ class Position:
                 self.winner = PieceInfo.opponent_color(self.move_color)
             else:
                 self.winner = None
-        elif self.fifty_move_count >= 50:
+        elif self.fifty_move_count >= 100:
             self.game_ended = True
             self.winner = None
         else:
@@ -317,6 +319,7 @@ class Position:
         self.black_castle_kingside = state.black_castle_kingside
         self.black_castle_queenside = state.black_castle_queenside
         self.en_passant_file = state.en_passant_file
+        self.fifty_move_count = state.fifty_move_count
 
 
 class CurrentState:
@@ -327,3 +330,4 @@ class CurrentState:
         self.black_castle_queenside = position.black_castle_queenside
 
         self.en_passant_file = position.en_passant_file
+        self.fifty_move_count = position.fifty_move_count

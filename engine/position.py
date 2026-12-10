@@ -1,34 +1,9 @@
-from move import Move
-from pieces import PieceInfo
+from engine.board import BoardInfo
+from engine.move import Move
+from engine.pieces import PieceInfo
 
 
-class BoardInfo:
-    start_pos_fen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
-
-    string_column = "abcdefgh"
-    h1 = (7, 7)
-    a1 = (0, 7)
-    h8 = (7, 0)
-    a8 = (0, 0)
-
-    @staticmethod
-    def symbol_to_column(symbol):
-        return BoardInfo.string_column.index(symbol)
-
-    @staticmethod
-    def symbol_to_row(symbol):
-        return 8 - int(symbol)
-
-    @staticmethod
-    def column_to_symbol(column):
-        return BoardInfo.string_column[column]
-
-    @staticmethod
-    def row_to_symbol(row):
-        return str(8 - row)
-
-
-class Board:
+class Position:
     def __init__(self, fen=BoardInfo.start_pos_fen):
         self.board = [[PieceInfo.empty for _ in range(8)] for _ in range(8)]
 
@@ -69,6 +44,11 @@ class Board:
         if len(sections) > 5:
             self.nb_moves = int(sections[5])
             self.half_moves = (self.nb_moves-1)*2 + (not self.white_to_move) # Correspond au nombre de demi coups joués
+
+        self.game_ended = False
+        self.winner = None
+
+        self.check_end_game()
 
     def move_piece(self, piece, start, target):
         self.board[start[0]][start[1]] = PieceInfo.empty
@@ -166,6 +146,20 @@ class Board:
             rook = self.board[rook_target[0]][rook_target[1]]
             self.move_piece(rook, rook_target, rook_start)
 
+    def restore_position(self, move, current_state):
+        self.game_ended = False
+        self.winner = None
+
+        self.white_to_move = not self.white_to_move
+        self.move_color = PieceInfo.white if self.white_to_move else PieceInfo.black
+
+        self.unmake_move(move)
+
+        self.copy_state(current_state)
+        if not self.white_to_move:
+            self.nb_moves -= 1
+        self.half_moves -= 1
+
     def get_threats(self):
         enemy_moves = []
         color = PieceInfo.opponent_color(self.move_color)
@@ -178,13 +172,17 @@ class Board:
 
         return enemy_moves
 
-    def search_king(self):
-        piece = PieceInfo.king + self.move_color
+    def search_king(self, enemy_king=False):
+        color = PieceInfo.opponent_color(self.move_color) if enemy_king else self.move_color
+        piece = PieceInfo.king + color
         for x in range(8):
             for y in range(8):
                 if self.board[x][y] == piece:
                     return (x, y)
         return None
+
+    def search_king_color(self, color):
+        return self.search_king() if color == self.move_color else self.search_king(True)
 
     def get_piece_moves(self, x, y):
         piece = self.board[x][y]
@@ -221,3 +219,111 @@ class Board:
                         valid_moves.append((2, y))
 
         return valid_moves
+
+    def get_all_moves(self):
+        moves = []
+        for x in range(8):
+            for y in range(8):
+                piece = self.board[x][y]
+                if PieceInfo.get_color(piece) == self.move_color:
+                    for target in self.get_piece_moves(x, y):
+                        if PieceInfo.get_type(piece) == PieceInfo.pawn and (target[1] == 0 or target[1] == 7):  # Rajoute tous les types de promotion
+                            for promotion_piece in PieceInfo.promotion_option:
+                                moves.append(Move((x, y), target, self.board, promotion_piece))
+                        else:
+                            moves.append(Move((x, y), target, self.board))
+
+        return moves
+
+    def check_end_game(self):
+        # /!\ A finir : Répetition / manque de materiel
+        if not self.get_all_moves():
+            self.game_ended = True
+            king_pos = self.search_king()
+            if king_pos in self.get_threats():
+                self.winner = PieceInfo.opponent_color(self.move_color)
+            else:
+                self.winner = None
+        elif self.fifty_move_count >= 50:
+            self.game_ended = True
+            self.winner = None
+        else:
+            self.game_ended = False
+            self.winner = None
+
+    def get_fen(self):
+        fen = ""
+        for y in range(8):
+            empty_squares = 0
+            for x in range(8):
+                piece = self.board[x][y]
+
+                if piece != 0:
+
+                    if empty_squares != 0:
+                        fen += str(empty_squares)
+                        empty_squares = 0
+
+                    fen += PieceInfo.get_symbol(piece)
+
+                else:
+                    empty_squares += 1
+
+            if empty_squares != 0:
+                fen += str(empty_squares)
+            if y != 7:
+                fen += "/"
+
+        fen += " "
+        fen += "w" if self.white_to_move else "b"
+
+        fen += " "
+        fen += "K" if self.white_castle_kingside else ""
+        fen += "Q" if self.white_castle_queenside else ""
+        fen += "k" if self.black_castle_kingside else ""
+        fen += "q" if self.black_castle_queenside else ""
+        fen += "-" if not (self.white_castle_kingside or self.white_castle_queenside or self.black_castle_kingside or self.black_castle_queenside) else ""
+
+        fen += " "
+        if self.en_passant_file is not None:
+            pawn_y = 3 if self.white_to_move else 4
+            is_en_passant = False
+            if self.en_passant_file > 0:
+                piece = self.board[self.en_passant_file-1][pawn_y]
+                if PieceInfo.get_color(piece) == self.move_color and PieceInfo.get_type(piece) == PieceInfo.pawn:
+                    is_en_passant = True
+            if self.en_passant_file < 7:
+                piece = self.board[self.en_passant_file+1][pawn_y]
+                if PieceInfo.get_color(piece) == self.move_color and PieceInfo.get_type(piece) == PieceInfo.pawn:
+                    is_en_passant = True
+
+            if is_en_passant:
+                d = -1 if self.white_to_move else 1
+                fen += BoardInfo.column_to_symbol(self.en_passant_file) + BoardInfo.row_to_symbol(pawn_y + d)
+            else:
+                fen += "-"
+        else:
+            fen += "-"
+
+        fen += f" {self.fifty_move_count} "
+
+        fen += str(self.nb_moves)
+
+        return fen
+
+    def copy_state(self, state):
+        self.white_castle_kingside = state.white_castle_kingside
+        self.white_castle_queenside = state.white_castle_queenside
+        self.black_castle_kingside = state.black_castle_kingside
+        self.black_castle_queenside = state.black_castle_queenside
+        self.en_passant_file = state.en_passant_file
+
+
+class CurrentState:
+    def __init__(self, position):
+        self.white_castle_kingside = position.white_castle_kingside
+        self.white_castle_queenside = position.white_castle_queenside
+        self.black_castle_kingside = position.black_castle_kingside
+        self.black_castle_queenside = position.black_castle_queenside
+
+        self.en_passant_file = position.en_passant_file

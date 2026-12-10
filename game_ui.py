@@ -11,14 +11,14 @@ from PyQt6.QtWidgets import (
     QStyle,
 )
 
-from board import Board
-from move import Move
-from pieces import PieceInfo
+from engine.game import Game
+from engine.move import Move
+from engine.pieces import PieceInfo
 
 
 class GameController:
     def __init__(self):
-        self.board = Board()
+        self.game = Game()
         self.view = BoardView()
         
         self.selected_piece_pos = None
@@ -29,11 +29,11 @@ class GameController:
         self.view.scene.right_clicked.connect(self.on_right_click)
         self.view.scene.piece_released.connect(self.on_release)
 
-        self.view.sync_board(self.board.board)
+        self.view.sync_board(self.game.position.board)
 
     def request_sync(self):
         """Attend la fin de l'événement souris Qt avant de reconstruire les pièces."""
-        QTimer.singleShot(0, lambda: self.view.sync_board(self.board.board))
+        QTimer.singleShot(0, lambda: self.view.sync_board(self.game.position.board))
 
     def on_left_click(self, pos):
         if self.selected_piece_pos is None:
@@ -62,11 +62,11 @@ class GameController:
         self.unselect()
 
     def select_piece(self, pos):
-        piece = self.board.board[pos[0]][pos[1]]
+        piece = self.game.position.board[pos[0]][pos[1]]
 
         if PieceInfo.get_color(piece) != PieceInfo.empty:
             self.selected_piece_pos =  pos
-            self.valid_moves = self.board.get_piece_moves(pos[0], pos[1])
+            self.valid_moves = self.game.position.get_piece_moves(pos[0], pos[1])
 
     def unselect(self):
         self.selected_piece_pos = None
@@ -78,12 +78,12 @@ class GameController:
             return
 
         if target_pos in self.valid_moves:
-            move = Move(self.selected_piece_pos, target_pos, self.board.board)
-            self.board.update_position(move)
+            move = Move(self.selected_piece_pos, target_pos, self.game.position)
+            self.game.store_move(move)
             self.unselect()
             self.request_sync()
         else:
-            piece = self.board.board[target_pos[0]][target_pos[1]]
+            piece = self.game.position.board[target_pos[0]][target_pos[1]]
 
             if PieceInfo.get_color(piece) != PieceInfo.empty:
                 self.select_piece(target_pos)

@@ -38,11 +38,13 @@ class GameController:
             board=self.game.board,
             side=self.side,
             previous_move=self.game.last_move,
-            selected=self.selected,
-            held=self.selected if self.held else None,
+            selected=self.selected_piece_pos,
+            held=self.selected_piece_pos if self.held else None,
             valid_moves=list(self.valid_moves),
-            marks=list(self.game.marks),
-            arrows=list(self.game.arrows),
+            # marks=list(self.game.marks),
+            # arrows=list(self.game.arrows),
+            marks=[],
+            arrows=[],
             result=result,
         )
 
@@ -61,7 +63,7 @@ class GameController:
         self.refresh()
 
     def on_left_release(self, pos):
-        if not self.piece_held:
+        if not self.held:
             return
         
         self.held = False
@@ -80,9 +82,11 @@ class GameController:
     def on_right_release(self, pos):
         if self.annotation_start_pos is not None and pos is not None:
             if self.annotation_start_pos == pos:
-                self.game.toggle_mark(pos)
+                # self.game.toggle_mark(pos)
+                pass
             else:
-                self.game.toggle_arrow(self.annotation_start_pos, pos)
+                # self.game.toggle_arrow(self.annotation_start_pos, pos)
+                pass
 
         self.annotation_start_pos = None
         self.refresh()
@@ -106,16 +110,17 @@ class GameController:
     def select_piece(self, pos):
         self.selected_piece_pos =  pos
         self.valid_moves = self.game.legal_moves(pos)
-        self.piece_held = True
+        self.held = True
             
     def unselect(self):
         self.selected_piece_pos = None
         self.valid_moves = []
-        self.piece_held = False
+        self.held = False
         self.deselect_on_release = False
 
     def play(self, target):
-        self.game.play(self.select_piece, target)
+        self.game.play(self.selected_piece_pos, target)
+        self.unselect()
 
     def flip_side(self):
         self.side = PieceInfo.black if self.side == PieceInfo.white else PieceInfo.white

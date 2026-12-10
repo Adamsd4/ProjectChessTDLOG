@@ -58,6 +58,10 @@ class Game:
         self.load_node(self.current_node.parent)
         return True
 
+    def cancel_annotations(self):
+        self.current_node.arrows = []
+        self.current_node.marks = []
+
     def get_id_from_fen(self, fen):
         return "".join(fen.split()[0:4])
 

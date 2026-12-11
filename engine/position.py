@@ -98,6 +98,8 @@ class Position:
         self.white_to_move = not self.white_to_move
         self.move_color = PieceInfo.white if self.white_to_move else PieceInfo.black
 
+        self.check_end_game()
+
         if self.white_to_move:
             self.nb_moves += 1
         self.half_moves += 1

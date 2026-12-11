@@ -12,15 +12,15 @@ def get_move_from_notation(position: Position, algebraic_move: str):
     algebraic_move = algebraic_move.replace("-", "")
 
     all_moves = position.get_all_moves()
-
+    
     for move in all_moves:
         piece = position.board[move.start_pos[0]][move.start_pos[1]]
 
         if algebraic_move == "00" or algebraic_move == "OO":
-            if move.castle and move.start_pos[0] - move.target_pos[0] == 2:
+            if move.castle and move.start_pos[0] - move.target_pos[0] == -2:
                 return move
         elif algebraic_move == "000" or algebraic_move == "OOO":
-            if move.castle and move.start_pos[0] - move.target_pos[0] == -2:
+            if move.castle and move.start_pos[0] - move.target_pos[0] == 2:
                 return move
         elif algebraic_move[0] in BoardInfo.string_column:
             if PieceInfo.get_type(piece) != PieceInfo.pawn:
@@ -160,6 +160,8 @@ def get_game_from_pgn(pgn: str):
             game.store_move(move)
             if backtrack_count:
                 backtrack_count[-1] += 1
+
+    game.load_initial_node()
     return game
 
 

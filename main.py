@@ -1,4 +1,21 @@
-from tests.test import game_test_with_move_notation
+import sys
 
+from PyQt6.QtWidgets import QApplication
+
+from engine.game import Game
+from engine.notations import get_game_from_pgn
+from ui.controller import GameController
+
+START_PGN = "1. e4 e5 2. Nf3 Nc6 3. Bb5 Nf6 4. O-O Nxe4 5. d4 Nd6 6. Bxc6 dxc6 7. dxe5 Nf5 8. Qxd8+ Kxd8 9. Rd1+ Ke8 10. Nc3 Ne7 11. h3 Ng6 12. Be3 Be7 13. Ne4 Bd7 14. c4 a5 15. Rd2 a4 16. Rad1 Be6 17. b3 Bb4 18. Re2 h6 19. Ng3 c5 20. Nh5 Rg8 21. g4 Ke7 22. Ne1 axb3 23. axb3 Nxe5 24. f4 g6 25. Ng3 Nc6 26. f5 gxf5 27. Nxf5+ Kf6 28. Rf2 Rgd8 29. Nd3 Bxf5 30. Rxf5+ Kg7 31. Rh5 Bc3 32. Bxh6+ Kg8 33. Rg5+ Kh7 34. Rh5 Kg8 35. Rg5+ Kh7 36. Rh5 Kg8 37. Rg5+ Kh7 38. Rh5 Kg8"
+
+ 
+def main():
+    app = QApplication(sys.argv)
+    game = get_game_from_pgn(START_PGN) if START_PGN else Game()
+    controller = GameController(game)
+    controller.view.show()
+    sys.exit(app.exec())
+ 
+ 
 if __name__ == "__main__":
-    game_test_with_move_notation()
+    main()

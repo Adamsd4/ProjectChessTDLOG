@@ -1,0 +1,9 @@
+{
+  "games_number": 2,
+  "game0": {
+    "pgn": "1. e4 e6 2. Nf3 Nc6 3. d4"
+  },
+  "game1": {
+    "pgn": "1. e4 e6 2. Nf3 Nc6 3. d4 (3. c4 a5 4. c5 d6 5. cxd6 cxd6) d5 4. e5 f5 (5... f6 5. exf6 gxf6) 5. exf6"
+  }
+}

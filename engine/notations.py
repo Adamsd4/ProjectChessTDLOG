@@ -191,8 +191,11 @@ def dfs_pgn(current_node: Node, is_subsequence: bool):
         return move_string + dfs_pgn(current_node.children[0], is_subsequence)
 
 def get_pgn_from_game(game: Game):
+    current_node = game.current_node
     while game.current_node.parent is not None:
         game.load_node(game.current_node.parent)
-    return dfs_pgn(game.current_node, False)[1:]
+    pgn = dfs_pgn(game.current_node, False)[1:]
+    game.load_node(current_node)
+    return pgn
 
 

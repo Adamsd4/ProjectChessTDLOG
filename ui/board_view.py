@@ -249,6 +249,7 @@ class BoardView(QGraphicsView):
         Qt.Key.Key_Left: "back",
         Qt.Key.Key_Right: "forward",
         Qt.Key.Key_Space: "reset",
+        Qt.Key.Key_S: "store"
     }
  
     def __init__(self, square_size: int = 100):

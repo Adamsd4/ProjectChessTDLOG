@@ -3,14 +3,20 @@ import sys
 from PyQt6.QtWidgets import QApplication
 
 from engine.game import Game
-from engine.notations import get_game_from_pgn
+from openings.storage import load_game_from_json
 from ui.controller import GameController
 
 START_PGN = ""
+GAME_STORAGE_PATH = "openings/games.json"
+game_number = 0
  
 def main():
     app = QApplication(sys.argv)
-    game = get_game_from_pgn(START_PGN) if START_PGN else Game()
+    if game_number is None:
+        game = Game()
+    else:
+        game = load_game_from_json(GAME_STORAGE_PATH, game_number)
+
     controller = GameController(game)
     controller.view.show()
     sys.exit(app.exec())

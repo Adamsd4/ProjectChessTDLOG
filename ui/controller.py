@@ -1,6 +1,9 @@
 from engine.game import Game
 from engine.pieces import PieceInfo
+from openings.storage import write_game_to_json
 from ui.board_view import BoardState, BoardView, GameResult
+
+GAME_STORAGE_PATH = "openings/games.json"
 
 
 class GameController:
@@ -100,10 +103,12 @@ class GameController:
         elif action == "forward":
             self.unselect()
             self.game.go_forward()
-        elif action == "reset":  # noqa: SIM102
+        elif action == "reset":
             if self.game.game_ended:
                 self.game.reset_game()
                 self.unselect()
+        elif action == "store":
+            write_game_to_json(self.game, GAME_STORAGE_PATH)
         self.refresh()
 
     def select_piece(self, pos):

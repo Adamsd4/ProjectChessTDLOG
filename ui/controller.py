@@ -100,8 +100,7 @@ class GameController:
         elif action == "forward":
             self.unselect()
             self.game.go_forward()
-        elif action == "reset":
-            print(self.game.pgn())
+        elif action == "reset":  # noqa: SIM102
             if self.game.game_ended:
                 self.game.reset_game()
                 self.unselect()
@@ -119,7 +118,8 @@ class GameController:
         self.deselect_on_release = False
 
     def play(self, target):
-        self.game.play(self.selected_piece_pos, target)
+        if self.game.play(self.selected_piece_pos, target) and self.flip_side_mode:
+            self.flip_side()
         self.unselect()
 
     def flip_side(self):

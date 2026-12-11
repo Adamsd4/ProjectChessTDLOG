@@ -63,7 +63,7 @@ class Game:
         self.current_node.marks = []
 
     def get_id_from_fen(self, fen):
-        return "".join(fen.split()[0:4])
+        return "".join(fen.split(" ")[0:4])
 
     def store_move(self, move:Move):
         self.position.update_position(move)

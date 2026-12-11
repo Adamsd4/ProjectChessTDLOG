@@ -77,7 +77,7 @@ class Position:
             promotion_piece = move.promotion + self.move_color
             self.board[target_x][target_y] = promotion_piece
 
-    def update_position(self, move:Move):
+    def update_position(self, move:Move, check_result=True):
         piece = self.board[move.start_pos[0]][move.start_pos[1]]
 
         self.make_move(move)
@@ -98,7 +98,8 @@ class Position:
         self.white_to_move = not self.white_to_move
         self.move_color = PieceInfo.white if self.white_to_move else PieceInfo.black
 
-        self.check_end_game()
+        if check_result:
+            self.check_end_game()
 
         if self.white_to_move:
             self.nb_moves += 1
@@ -170,7 +171,7 @@ class Position:
             for y in range(8):
                 piece = self.board[x][y]
                 if PieceInfo.get_color(piece) == color:
-                    enemy_moves += PieceInfo.get_valid_moves(piece, self.board, x, y, self.en_passant_file, all_threat=True)
+                    enemy_moves += PieceInfo.get_valid_moves(piece, self.board, x, y, self.en_passant_file, only_threat=True)
 
         return enemy_moves
 

@@ -45,7 +45,7 @@ COLORS = {
     "draw": QColor(85, 83, 81, 204),
 }
  
-# Ordre d'empilement (équivalent de l'ordre de dessin de la version pygame)
+# Ordre d'empilement
 Z_HIGHLIGHT, Z_MARK, Z_HINT, Z_PIECE, Z_ARROW, Z_FRAME, Z_RESULT, Z_HELD = 1, 2, 3, 4, 5, 5.5, 6, 7
  
 IMAGES = {
@@ -80,8 +80,7 @@ class BoardScene(QGraphicsScene):
         self._cursor = QPointF(0, 0)
         self._held_item = None
         self._held_frame = None
- 
-    # ------------------------------------------------------------ coordonnées
+
     def board_to_scene(self, sq: Square) -> QPointF:
         """Coin haut-gauche de la case (coordonnées moteur -> pixels)."""
         x, y = sq if self.side == PieceInfo.white else (7 - sq[0], 7 - sq[1])
@@ -97,8 +96,7 @@ class BoardScene(QGraphicsScene):
     def _center(self, sq: Square) -> QPointF:
         h = self.square_size / 2
         return self.board_to_scene(sq) + QPointF(h, h)
- 
-    # ------------------------------------------------------------ fond
+
     def drawBackground(self, painter, rect):
         s = self.square_size
         painter.fillRect(rect, COLORS["outside"])
@@ -107,8 +105,7 @@ class BoardScene(QGraphicsScene):
             for x in range(8):
                 if (x + y) % 2 == 1:
                     painter.fillRect(x * s, y * s, s, s, COLORS["dark"])
- 
-    # ------------------------------------------------------------ images
+
     def _pixmap(self, piece: int) -> QPixmap:
         if piece not in self._pixmaps:
             pm = QPixmap(IMAGES.get(piece, ""))
@@ -133,8 +130,7 @@ class BoardScene(QGraphicsScene):
         p.drawEllipse(m, m, s - 2 * m, s - 2 * m)
         p.end()
         return pm
- 
-    # ------------------------------------------------------------ rendu
+
     def render_state(self, state: BoardState):
         """Reconstruit tous les items à partir de l'état (appelé après chaque changement)."""
         self.clear()

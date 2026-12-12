@@ -11,7 +11,7 @@ def create_cards_set(game: Game, player_color):
             continue
 
         node = nodes[0] # Si on arrive à la même position par plusieurs chemins (A changer pour garder la node la plus intéressante) 
-        white_to_move = (node.position.split(" ")[1] == "w")
+        white_to_move = (node.position_fen.split(" ")[1] == "w")
         position_color = PieceInfo.white if white_to_move else PieceInfo.black
         if position_color != player_color:
             continue
@@ -20,7 +20,7 @@ def create_cards_set(game: Game, player_color):
             continue
 
         answer_node = node.childrens[0] # Normalement il y a qu'une seule bonne réponse pour chaque question / peut-être modifier cela
-        card_set.append(Card(position_id, game.get_id_from_fen(answer_node.position)))
+        card_set.append(Card(position_id, game.get_id_from_fen(answer_node.position_fen)))
 
 def order_cards_set(card_set):
     """

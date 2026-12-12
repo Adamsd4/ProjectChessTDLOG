@@ -89,7 +89,7 @@ class Game:
 
     def load_node(self, node):
         self.current_node = node
-        self.position = Position(node.position)
+        self.position = Position(node.position_fen)
 
     def load_initial_node(self):
         self.load_node(self.initial_node)
@@ -103,6 +103,6 @@ class Game:
 class Node:
     def __init__(self, parent, position):
         self.parent = parent
-        self.position = position
+        self.position_fen = position
         self.children = []
         self.previous_move = None

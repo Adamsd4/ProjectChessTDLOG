@@ -10,7 +10,10 @@ class Game:
         self.initial_node = Node(None, fen)
         self.current_node = self.initial_node
         self.position_table = {self.get_id_from_fen(fen): [self.initial_node]}
-
+    
+    def get_id_from_fen(self, fen):
+        return "".join(fen.split(" ")[0:4])
+    
     @property
     def board(self):
         return self.position.board
@@ -62,9 +65,6 @@ class Game:
     def cancel_annotations(self):
         self.current_node.arrows = []
         self.current_node.marks = []
-
-    def get_id_from_fen(self, fen):
-        return "".join(fen.split(" ")[0:4])
 
     def store_move(self, move:Move):
         self.position.update_position(move)

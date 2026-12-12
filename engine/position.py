@@ -66,16 +66,19 @@ class Position:
         self.move_piece(piece, move.start_pos, move.target_pos)
 
         if move.castle:
-            kingside = target_x == 6
-            rook_start = (target_x + 1, target_y) if kingside else (target_x - 2, target_y)
-            rook_target = (target_x - 1, target_y) if kingside else (target_x + 1, target_y)
-
-            rook = self.board[rook_start[0]][rook_start[1]]
-            self.move_piece(rook, rook_start, rook_target)
+            self.make_castle(target_x, target_y)
 
         if move.promotion != PieceInfo.empty:
             promotion_piece = move.promotion + self.move_color
             self.board[target_x][target_y] = promotion_piece
+
+    def make_castle(self, target_x, target_y):
+        kingside = target_x == 6
+        rook_start = (target_x + 1, target_y) if kingside else (target_x - 2, target_y)
+        rook_target = (target_x - 1, target_y) if kingside else (target_x + 1, target_y)
+
+        rook = self.board[rook_start[0]][rook_start[1]]
+        self.move_piece(rook, rook_start, rook_target)
 
     def update_position(self, move:Move, check_result=True):
         piece = self.board[move.start_pos[0]][move.start_pos[1]]
@@ -143,11 +146,7 @@ class Position:
 
         if move.castle:
             target_x, target_y = move.target_pos
-            kingside = target_x == 6
-            rook_start = (target_x + 1, target_y) if kingside else (target_x - 2, target_y)
-            rook_target = (target_x - 1, target_y) if kingside else (target_x + 1, target_y)
-            rook = self.board[rook_target[0]][rook_target[1]]
-            self.move_piece(rook, rook_target, rook_start)
+            self.make_castle(target_x, target_y)
 
     def restore_position(self, move, current_state):
         self.game_ended = False

@@ -8,10 +8,11 @@ from ui.controller import GameController
 
 START_PGN = ""
 GAME_STORAGE_PATH = "openings/games.json"
-game_number = 0
+game_number = None
  
 def main():
-    with open("GAME_STORAGE_PATH.json", "w") as _: pass
+    with open("GAME_STORAGE_PATH.json", "w") as f: 
+        pass
 
     app = QApplication(sys.argv)
     if game_number is None:

@@ -9,10 +9,15 @@ from ui.controller import GameController
 START_PGN = ""
 GAME_STORAGE_PATH = "openings/games.json"
 game_number = None
+clear_games = True
+
+def clear_json():
+    with open(GAME_STORAGE_PATH, "w", encoding="utf-8") as _:
+        pass
  
 def main():
-    with open("GAME_STORAGE_PATH.json", "w") as f: 
-        pass
+    if clear_games:
+        clear_json()
 
     app = QApplication(sys.argv)
     if game_number is None:

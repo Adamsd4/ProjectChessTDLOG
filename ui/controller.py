@@ -35,7 +35,7 @@ class GameController:
     def build_state(self) -> BoardState:
         result = None
         if self.game.game_ended:
-            white_king, black_king = self.game.king_squares()
+            white_king, black_king = self.game.king_squares
             result = GameResult(self.game.winner, white_king, black_king)
         return BoardState(
             board=self.game.board,

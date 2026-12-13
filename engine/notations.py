@@ -167,12 +167,12 @@ def get_game_from_pgn(pgn: str):
 
 def get_move_string(node: Node, is_subsequence_start: bool=False):
     move_str = ""
-    position = Position(node.position)
+    position = Position(node.position_fen)
     if not position.white_to_move:
         move_str += f"{position.nb_moves}. "
     if is_subsequence_start and position.white_to_move:
         move_str += f"{position.nb_moves}... "
-    move_str += get_notation_from_move(Position(node.parent.position), node.previous_move)
+    move_str += get_notation_from_move(Position(node.parent.position_fen), node.previous_move)
     return move_str
 
 def dfs_pgn(current_node: Node, is_subsequence: bool):
@@ -191,8 +191,11 @@ def dfs_pgn(current_node: Node, is_subsequence: bool):
         return move_string + dfs_pgn(current_node.children[0], is_subsequence)
 
 def get_pgn_from_game(game: Game):
+    current_node = game.current_node
     while game.current_node.parent is not None:
         game.load_node(game.current_node.parent)
-    return dfs_pgn(game.current_node, False)[1:]
+    pgn = dfs_pgn(game.current_node, False)[1:]
+    game.load_node(current_node)
+    return pgn
 
 

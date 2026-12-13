@@ -1,6 +1,9 @@
 from engine.game import Game
 from engine.pieces import PieceInfo
+from openings.storage import write_game_to_json
 from ui.board_view import BoardState, BoardView, GameResult
+
+GAME_STORAGE_PATH = "openings/games.json"
 
 
 class GameController:
@@ -32,7 +35,7 @@ class GameController:
     def build_state(self) -> BoardState:
         result = None
         if self.game.game_ended:
-            white_king, black_king = self.game.king_squares()
+            white_king, black_king = self.game.king_squares
             result = GameResult(self.game.winner, white_king, black_king)
         return BoardState(
             board=self.game.board,
@@ -101,10 +104,11 @@ class GameController:
             self.unselect()
             self.game.go_forward()
         elif action == "reset":
-            print(self.game.pgn())
             if self.game.game_ended:
                 self.game.reset_game()
                 self.unselect()
+        elif action == "store":
+            write_game_to_json(self.game, GAME_STORAGE_PATH)
         self.refresh()
 
     def select_piece(self, pos):
@@ -119,7 +123,8 @@ class GameController:
         self.deselect_on_release = False
 
     def play(self, target):
-        self.game.play(self.selected_piece_pos, target)
+        if self.game.play(self.selected_piece_pos, target) and self.flip_side_mode:
+            self.flip_side()
         self.unselect()
 
     def flip_side(self):

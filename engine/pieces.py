@@ -61,14 +61,14 @@ class PieceInfo:
         return piece_char if PieceInfo.get_color(piece) == PieceInfo.black else piece_char.upper()
 
     @staticmethod
-    def get_valid_moves(piece, board, x, y, en_passant_file, all_threat=False):
+    def get_valid_moves(piece, board, x, y, en_passant_file, only_threat=False):
         piece_type = PieceInfo.get_type(piece)
         valid_moves = []
 
         if piece_type == PieceInfo.king:
             valid_moves = PieceInfo.get_king_moves(piece, board, x, y)
         elif piece_type == PieceInfo.pawn:
-            valid_moves = PieceInfo.get_pawn_moves(piece, board, x, y, en_passant_file, all_threat)
+            valid_moves = PieceInfo.get_pawn_moves(piece, board, x, y, en_passant_file, only_threat)
         elif piece_type == PieceInfo.knight:
             valid_moves = PieceInfo.get_knight_moves(piece, board, x, y)
         elif piece_type == PieceInfo.bishop:
@@ -129,14 +129,14 @@ class PieceInfo:
         return valid_moves
 
     @staticmethod
-    def get_pawn_moves(piece, board, x, y, en_passant_file, all_threat):
+    def get_pawn_moves(piece, board, x, y, en_passant_file, only_threat):
         valid_moves = []
         is_white =  PieceInfo.get_color(piece) == PieceInfo.white
         forward = -1 if is_white else 1
         first_row = 6 if is_white else 1
         can_en_passant = 3 == y if is_white else 4 == y
 
-        if board[x][y+forward] == PieceInfo.empty:
+        if board[x][y+forward] == PieceInfo.empty and (not only_threat):
             valid_moves.append((x, y+forward))
 
             if y == first_row and board[x][y + 2*forward] == PieceInfo.empty:
@@ -145,11 +145,11 @@ class PieceInfo:
         opponent_color = PieceInfo.opponent_color(PieceInfo.get_color(piece))
 
         if x > 0:  # noqa: SIM102
-            if PieceInfo.get_color(board[x - 1][y + forward]) == opponent_color or (can_en_passant and en_passant_file == x-1) or all_threat:
+            if PieceInfo.get_color(board[x - 1][y + forward]) == opponent_color or (can_en_passant and en_passant_file == x-1) or only_threat:
                 valid_moves.append((x - 1, y + forward))
 
         if x < 7:  # noqa: SIM102
-            if PieceInfo.get_color(board[x + 1][y + forward]) == opponent_color or (can_en_passant and en_passant_file == x+1) or all_threat:
+            if PieceInfo.get_color(board[x + 1][y + forward]) == opponent_color or (can_en_passant and en_passant_file == x+1) or only_threat:
                 valid_moves.append((x + 1, y + forward))
 
         return  valid_moves

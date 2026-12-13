@@ -86,7 +86,7 @@ def perft(position: Position, depth: int):
     n_moves = 0
     for move in legal_moves:
         curr_state = CurrentState(position)
-        position.update_position(move)
+        position.update_position(move, check_result=False)
         n_moves += perft(position, depth - 1)
         position.restore_position(move, curr_state)
 

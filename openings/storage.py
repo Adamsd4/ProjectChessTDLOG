@@ -5,10 +5,12 @@ from engine.notations import get_game_from_pgn, get_pgn_from_game
 
 
 def get_game_id(game_number):
+    """Renvoie un identifiant unique pour un jeu donné, basé sur son numéro."""
     return f"game{game_number}"
 
 
 def write_game_to_json(game: Game, filename: str):
+    """Écrit un jeu d'échecs dans un fichier JSON, en utilisant la notation PGN pour représenter les mouvements."""
     pgn = get_pgn_from_game(game)
 
     with open(filename, "r", encoding="utf-8") as file:
@@ -29,6 +31,7 @@ def write_game_to_json(game: Game, filename: str):
         json.dump(games_dict, file, indent=2, ensure_ascii=False)
 
 def load_game_from_json(filename: str, game_number=0) -> Game:
+    """Charge un jeu d'échecs à partir d'un fichier JSON, en utilisant la notation PGN pour reconstruire les mouvements."""
     with open(filename, "r", encoding="utf-8") as file:
         games_dict = json.load(file)
 

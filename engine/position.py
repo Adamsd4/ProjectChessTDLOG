@@ -4,7 +4,12 @@ from engine.pieces import PieceInfo
 
 
 class Position:
+    """
+    Représente l'état d'une position d'échecs, y compris le plateau de jeu, le joueur à jouer,
+    les droits de roque, la possibilité de prise en passant, le compteur de 50 coups et le nombre de demi-coups joués.
+    """
     def __init__(self, fen=BoardInfo.start_pos_fen):
+        """Initialise une position d'échecs à partir d'une chaîne FEN."""
         self.board = [[PieceInfo.empty for _ in range(8)] for _ in range(8)]
 
         sections = fen.split(" ")
@@ -51,10 +56,12 @@ class Position:
         self.check_end_game()
 
     def move_piece(self, piece, start, target):
+        """Déplace une pièce d'une position de départ à une position cible sur le plateau de jeu."""
         self.board[start[0]][start[1]] = PieceInfo.empty
         self.board[target[0]][target[1]] = piece
 
     def make_move(self, move:Move):
+        """Applique un mouvement sur le plateau de jeu, en gérant les cas spéciaux tels que la prise en passant, le roque et la promotion."""
         piece = self.board[move.start_pos[0]][move.start_pos[1]]
 
         target_x, target_y = move.target_pos
@@ -73,6 +80,7 @@ class Position:
             self.board[target_x][target_y] = promotion_piece
 
     def make_castle(self, target_x, target_y):
+        """Effectue le mouvement du roi et de la tour lors d'un roque."""
         kingside = target_x == 6
         rook_start = (target_x + 1, target_y) if kingside else (target_x - 2, target_y)
         rook_target = (target_x - 1, target_y) if kingside else (target_x + 1, target_y)
@@ -81,6 +89,10 @@ class Position:
         self.move_piece(rook, rook_start, rook_target)
 
     def update_position(self, move:Move, check_result=True):
+        """
+        Met à jour la position après un mouvement, en gérant les droits de roque, la possibilité de
+        prise en passant, le compteur de 50 coups et le nombre de demi-coups joués.
+        """
         piece = self.board[move.start_pos[0]][move.start_pos[1]]
 
         self.make_move(move)
@@ -109,6 +121,7 @@ class Position:
         self.half_moves += 1
 
     def update_castling_rights(self, piece, start_pos, target_pos):
+        """Met à jour les droits de roque en fonction du mouvement effectué."""
         if PieceInfo.get_type(piece) == PieceInfo.king:
             if self.white_to_move:
                 self.white_castle_kingside = False
@@ -139,6 +152,10 @@ class Position:
             self.move_piece(rook, rook_target, rook_start)
     
     def unmake_move(self, move):
+        """
+        Annule un mouvement sur le plateau de jeu, en restaurant les pièces capturées et en
+        gérant les cas spéciaux tels que la prise en passant, le roque et la promotion.
+        """
         moved_piece = self.board[move.target_pos[0]][move.target_pos[1]]
 
         if move.promotion != PieceInfo.empty:
@@ -157,6 +174,7 @@ class Position:
             self.unmake_castle(target_x, target_y)
 
     def restore_position(self, move, current_state):
+        """Restaure la position après un mouvement, en annulant le mouvement et en restaurant l'état précédent."""
         self.game_ended = False
         self.winner = None
 
@@ -171,6 +189,7 @@ class Position:
         self.half_moves -= 1
 
     def get_threats(self):
+        """Renvoie une liste de toutes les positions menacées par les pièces adverses."""
         enemy_moves = []
         color = PieceInfo.opponent_color(self.move_color)
 
@@ -183,6 +202,7 @@ class Position:
         return enemy_moves
 
     def search_king(self, enemy_king=False):
+        """Renvoie la position (x, y) du roi de la couleur actuelle ou du roi adverse si enemy_king est True."""
         color = PieceInfo.opponent_color(self.move_color) if enemy_king else self.move_color
         piece = PieceInfo.king + color
         for x in range(8):
@@ -192,9 +212,11 @@ class Position:
         return None
 
     def search_king_color(self, color):
+        """Renvoie la position (x, y) du roi de la couleur spécifiée."""
         return self.search_king() if color == self.move_color else self.search_king(True)
 
     def get_piece_moves(self, x, y):
+        """Renvoie une liste de mouvements légaux pour la pièce à la position (x, y)."""
         piece = self.board[x][y]
 
         if PieceInfo.get_color(piece) != self.move_color:
@@ -231,6 +253,7 @@ class Position:
         return valid_moves
 
     def get_all_moves(self):
+        """Renvoie une liste de tous les mouvements légaux (pour le joueur qui joue)."""
         moves = []
         for x in range(8):
             for y in range(8):
@@ -246,6 +269,7 @@ class Position:
         return moves
 
     def check_end_game(self):
+        """Vérifie si la partie est terminée (échec et mat, pat, règle des 50 coups) et met à jour les attributs game_ended et winner en conséquence."""
         # /!\ A finir : Répetition / manque de materiel
         if not self.get_all_moves():
             self.game_ended = True
@@ -262,6 +286,7 @@ class Position:
             self.winner = None
 
     def get_fen(self):
+        """Renvoie la représentation FEN actuelle de la position."""
         fen = ""
         for y in range(8):
             empty_squares = 0
@@ -322,6 +347,7 @@ class Position:
         return fen
 
     def copy_state(self, state):
+        """Copie l'état actuel de la position à partir d'un autre objet CurrentState."""
         self.white_castle_kingside = state.white_castle_kingside
         self.white_castle_queenside = state.white_castle_queenside
         self.black_castle_kingside = state.black_castle_kingside
@@ -331,7 +357,9 @@ class Position:
 
 
 class CurrentState:
+    """Décrit l'état actuel d'une position d'échecs, y compris les droits de roque, la possibilité de prise en passant et le compteur de 50 coups."""
     def __init__(self, position):
+        """Initialise l'état actuel à partir d'une position donnée."""
         self.white_castle_kingside = position.white_castle_kingside
         self.white_castle_queenside = position.white_castle_queenside
         self.black_castle_kingside = position.black_castle_kingside

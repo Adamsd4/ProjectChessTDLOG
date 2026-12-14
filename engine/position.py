@@ -130,6 +130,14 @@ class Position:
         if target_pos == a8 or start_pos == a8:
             self.black_castle_queenside = False
 
+    def unmake_castle(self, target_x, target_y):
+            kingside = target_x == 6
+            rook_start = (target_x + 1, target_y) if kingside else (target_x - 2, target_y)
+            rook_target = (target_x - 1, target_y) if kingside else (target_x + 1, target_y)
+    
+            rook = self.board[rook_target[0]][rook_target[1]]
+            self.move_piece(rook, rook_target, rook_start)
+    
     def unmake_move(self, move):
         moved_piece = self.board[move.target_pos[0]][move.target_pos[1]]
 
@@ -146,7 +154,7 @@ class Position:
 
         if move.castle:
             target_x, target_y = move.target_pos
-            self.make_castle(target_x, target_y)
+            self.unmake_castle(target_x, target_y)
 
     def restore_position(self, move, current_state):
         self.game_ended = False

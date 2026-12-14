@@ -3,6 +3,7 @@ from engine.pieces import PieceInfo
 
 class Move:
     def __init__(self, start_pos, target_pos, board, promotion_type=None):
+        """Représente un mouvement d'échecs d'une position de départ à une position cible."""
         self.start_pos = start_pos
         self.target_pos = target_pos
 
@@ -17,11 +18,13 @@ class Move:
         self.captured_piece = self.get_captured_piece(board)
 
     def is_en_passant(self, board):
+        """Vérifie si le mouvement est un en passant."""
         piece = board[self.start_pos[0]][self.start_pos[1]]
         captured_piece = board[self.target_pos[0]][self.target_pos[1]]
         return PieceInfo.get_type(piece) == PieceInfo.pawn and self.start_pos[0] != self.target_pos[0] and captured_piece == PieceInfo.empty
 
     def is_castle(self, board):
+        """Vérifie si le mouvement est un roque."""
         piece = board[self.start_pos[0]][self.start_pos[1]]
         return PieceInfo.get_type(piece) == PieceInfo.king and abs(self.start_pos[0] - self.target_pos[0]) >= 2
 

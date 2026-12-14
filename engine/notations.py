@@ -135,11 +135,11 @@ def get_game_from_pgn(pgn: str):
         if "(" in move:
             processed_pgn.append("(")
             continue
-        if "." in move:
+        elif "." in move:
             continue
-        if ")" in move:
+        elif ")" in move:
             processed_pgn.append(move[:-1])
-            processed_pgn.append(")")
+            processed_pgn.append(")")   
             continue
         processed_pgn.append(move)
 

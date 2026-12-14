@@ -7,7 +7,7 @@ Notre projet est une application basée sur le fonctionnement d'[Anki](fr.wikipe
 7/12 : anki, avoir fini échiquier, début d'interface (échiquier) \
 14/12 : Transcription échiquier en PGN/FEN, stockage d'ouvertures \
 21/12 : Création et révision des ouvertures fonctionnelles, menu rudimentaire \
-04/01/27 : Base de données et API \
+04/01/27 : Gérer la modification des répertoires / améliorer la création avec l'API lichess \
 11/01/27 : Finir l'interface graphique \
 15/01/27 : TRANSPARENTS \
 18/01/27 : SOUTENANCE

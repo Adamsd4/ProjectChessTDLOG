@@ -10,9 +10,10 @@ class Game:
         self.position = Position(fen)
         self.initial_node = Node(None, fen)
         self.current_node = self.initial_node
-        self.position_table = {self.get_id_from_fen(fen): [self.initial_node]}
-    
-    def get_id_from_fen(self, fen):
+        self.position_table = {Game.get_id_from_fen(fen): [self.initial_node]}
+
+    @staticmethod
+    def get_id_from_fen(fen):
         """Renvoie un identifiant unique pour une position FEN donnée, en ignorant les informations de demi-coups et de coups complets."""
         return "".join(fen.split(" ")[0:4])
     
@@ -97,7 +98,7 @@ class Game:
         self.current_node.children.append(new_node)
         self.current_node = new_node
 
-        fen_id = self.get_id_from_fen(position_fen)
+        fen_id = Game.get_id_from_fen(position_fen)
         if fen_id not in self.position_table:
             self.position_table[fen_id] = []
         self.position_table[fen_id].append(new_node)
@@ -116,7 +117,28 @@ class Game:
         self.position = Position(BoardInfo.start_pos_fen)
         self.initial_node = Node(None, BoardInfo.start_pos_fen)
         self.current_node = self.initial_node
-        self.position_table = {self.get_id_from_fen(BoardInfo.start_pos_fen): [self.initial_node]}
+        self.position_table = {Game.get_id_from_fen(BoardInfo.start_pos_fen): [self.initial_node]}
+
+    def handle_transpositions(self):
+        """Si il y a plusieurs nodes qui correspondent à la même position alors tous les enfants de ces nodes sont conservés dans une seule node
+        Ainsi on ne répète pas plusieurs fois la même information
+        Potentiellement un problème si les 2 positions sont les mêmes mais pas le nombre de coups joués car les fen seraient différents"""
+        for nodes in self.position_table.values:
+            if len(nodes) <= 1:
+                continue
+            first_node = nodes[0]  # La node 0 conserve tous les enfants
+
+            for node in nodes[1:]: 
+                for child in node.children:
+                    if not first_node.already_in_children(child.position_fen):
+                        new_child = Node(first_node, child.position_fen)  # Calculer le nouveaux fen qui peut être différent de child.position_fen si ils n'ont pas le même nombre de coups)
+                        new_child.children = child.children  # Il faudrais changer le fen aussi, Embêtant car cela se propage
+                        new_child.previous_move = child.previous_move
+
+                        first_node.children.append(new_child)
+
+                node.children = []
+
 
 class Node:
     """Représente un nœud dans l'arbre des mouvements du jeu d'échecs."""
@@ -125,3 +147,9 @@ class Node:
         self.position_fen = position
         self.children = []
         self.previous_move = None
+
+    def already_in_children(self, position_fen):
+        for child in self.children:
+            if Game.get_id_from_fen(child.position_fen) == Game.get_id_from_fen(position_fen):
+                return True
+        return False

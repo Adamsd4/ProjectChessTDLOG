@@ -39,7 +39,7 @@ def load_game_from_json(filename: str, game_number=0) -> Game:
     if game_id in games_dict:
         game = get_game_from_pgn(games_dict[game_id]["pgn"])
     else:
-        Game()
+        game = Game()
 
     game.load_initial_node()
     return game

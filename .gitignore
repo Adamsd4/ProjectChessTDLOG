@@ -1,2 +1,14 @@
 __pycache__/
 *.py[cod]
+
+# Sauvegarde locale des ouvertures
+openings/games.json
+
+# Environnement Python et tests
+.venv/
+venv/
+.pytest_cache/
+
+# Éditeurs
+.vscode/
+.idea/

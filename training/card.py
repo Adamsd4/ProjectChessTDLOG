@@ -6,9 +6,9 @@ class Card:
     success_bonus = 10      # Bien : score + 10
     growth = 2.5            # à partir du score 20, délai * 2.5 tous les 10 points
 
-    def __init__(self, id_board, id_solution):
+    def __init__(self, id_board, id_solutions):
         self.id_board = id_board                 # échiquier donné (Board)
-        self.id_solution = id_solution           # solution donnée (Solution)
+        self.id_solutions = id_solutions          # solution donnée (Solution)
         self.score = 0
         self.next_review = datetime.now()
 
@@ -24,7 +24,7 @@ class Card:
         if now is None:
             now = datetime.now()
 
-        success = id_answer == self.id_solution
+        success = id_answer in self.id_solutions
 
         if success:
             self.score = min(Card.max_score, self.score + Card.success_bonus)  # Bien

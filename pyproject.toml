@@ -1,0 +1,23 @@
+[project]
+name = "project-chess-tdlog"
+version = "0.1.0"
+description = "Application de révision d'ouvertures d'échecs, inspirée d'Anki"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "PyQt6",
+]
+
+[dependency-groups]
+dev = [
+    "chess",
+    "pytest",
+    "pytest-cov",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

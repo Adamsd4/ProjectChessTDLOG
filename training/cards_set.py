@@ -10,7 +10,7 @@ def create_cards_set(game: Game, player_color):
         if not nodes:
             continue
 
-        node = nodes[0] # Si on arrive à la même position par plusieurs chemins (A changer pour garder la node la plus intéressante) 
+        node = nodes[0] # Si on arrive à la même position par plusieurs chemins (A changer pour combiner toutes les nodes) 
         white_to_move = (node.position_fen.split(" ")[1] == "w")
         position_color = PieceInfo.white if white_to_move else PieceInfo.black
         if position_color != player_color:
@@ -19,7 +19,7 @@ def create_cards_set(game: Game, player_color):
         if not node.childrens:
             continue
 
-        answer_node = node.childrens[0] # Normalement il y a qu'une seule bonne réponse pour chaque question / peut-être modifier cela
+        answer_node = node.childrens[0] # Normalement il y a qu'une seule bonne réponse pour chaque question (Il faudra modifier la class Card pour accepter plusieurs réponses)
         card_set.append(Card(position_id, game.get_id_from_fen(answer_node.position_fen)))
 
 def order_cards_set(card_set):
@@ -28,3 +28,7 @@ def order_cards_set(card_set):
     Ainsi lors de l'entrainement on montre les cartes dans l'ordre.
     !!! Faire attention aux transpositions !!!
     """
+
+class CardSet:
+    def __init__(self, game: Game, player_color):
+        pass

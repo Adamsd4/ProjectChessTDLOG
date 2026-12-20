@@ -125,76 +125,92 @@ def get_notation_from_move(position: Position, move: Move):
     return algebraic_move
 
 
-def get_game_from_pgn(pgn: str):
-    game = Game()
+def get_element_from_tracker(tracker, elements):
+    element = elements
+    for index in tracker:
+        element = element[index]
+    return element
 
-    # process le pgn pour avoir une liste de coups
+
+def process_pgn(pgn: str):
+    """
+    Transforme un pgn en liste de coups.
+    Chaque sous variante est stockée dans une sous liste. On peut donc avoir plusieurs listes imbriquées.
+    """
     pgn = pgn.split(" ")
-    processed_pgn = []
+    processed_pgn = []  # La liste finale
+    stack = [processed_pgn]  # C'est une pile qui contient les sous listes dans lesquelles nous nous trouvons
+
     for move in pgn:
         if "(" in move:
-            processed_pgn.append("(")
-            continue
+            new_list = []
+            stack[-1].append(new_list)
+            stack.append(new_list)
         elif "." in move:
             continue
         elif ")" in move:
-            processed_pgn.append(move[:-1])
-            processed_pgn.append(")")   
-            continue
-        processed_pgn.append(move)
+            n = move.count(")")
+            stack[-1].append(move[:-n])
+            for _ in range(n):
+                stack.pop()
+        else:
+            stack[-1].append(move)
 
-    backtrack_count = []
-    for move_notation in processed_pgn:
-        if move_notation == "(":
+    return processed_pgn
+
+
+def construct_game(move_list, game):
+    for move_notation in move_list:
+        if type(move_notation) == list:
+            current_node = game.current_node
             game.load_node(game.current_node.parent)
-            backtrack_count.append(0)
-
-        elif move_notation == ")":
-            for _ in range(backtrack_count[-1]):
-                game.load_node(game.current_node.parent)
-            game.load_node(game.current_node.children[0])
-            backtrack_count.pop()
-
+            construct_game(move_notation, game)
+            game.load_node(current_node)
         else:
             move = get_move_from_notation(game.position, move_notation)
             game.store_move(move)
-            if backtrack_count:
-                backtrack_count[-1] += 1
 
+
+def get_game_from_pgn(pgn):
+    move_list = process_pgn(pgn)
+    print(move_list)
+
+    game = Game()
+    construct_game(move_list, game)
     game.load_initial_node()
+
     return game
 
 
-def get_move_string(node: Node, is_subsequence_start: bool=False):
+def get_move_string(node: Node, show_number_of_move: bool):
     move_str = ""
     position = Position(node.position_fen)
     if not position.white_to_move:
         move_str += f"{position.nb_moves}. "
-    if is_subsequence_start and position.white_to_move:
-        move_str += f"{position.nb_moves}... "
+    if show_number_of_move and position.white_to_move:
+        move_str += f"{position.nb_moves-1}... "
     move_str += get_notation_from_move(Position(node.parent.position_fen), node.previous_move)
     return move_str
 
-def dfs_pgn(current_node: Node, is_subsequence: bool):
+def construct_pgn(current_node: Node, is_subsequence: bool, subsequence_restart=False):
     if not current_node.children:
         return ")" if is_subsequence else ""
     if len(current_node.children) == 1:
-        move_string = " " + get_move_string(current_node.children[0])
-        return move_string + dfs_pgn(current_node.children[0], is_subsequence)
+        move_string = " " + get_move_string(current_node.children[0], show_number_of_move=subsequence_restart)
+        return move_string + construct_pgn(current_node.children[0], is_subsequence)
     else:
-        move_string = " " + get_move_string(current_node.children[0])
+        move_string = " " + get_move_string(current_node.children[0], show_number_of_move=subsequence_restart)
 
         for node in current_node.children[1:]:
-            move_string += " (" + get_move_string(node, is_subsequence_start=True)
-            move_string += dfs_pgn(node, True)
+            move_string += " (" + get_move_string(node, show_number_of_move=True)
+            move_string += construct_pgn(node, True)
 
-        return move_string + dfs_pgn(current_node.children[0], is_subsequence)
+        return move_string + construct_pgn(current_node.children[0], is_subsequence, subsequence_restart=True)
 
 def get_pgn_from_game(game: Game):
     current_node = game.current_node
-    while game.current_node.parent is not None:
-        game.load_node(game.current_node.parent)
-    pgn = dfs_pgn(game.current_node, False)[1:]
+    game.load_initial_node()
+    pgn = construct_pgn(game.current_node, False)[1:]
     game.load_node(current_node)
     return pgn
 

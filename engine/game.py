@@ -123,7 +123,7 @@ class Game:
         """Si il y a plusieurs nodes qui correspondent à la même position alors tous les enfants de ces nodes sont conservés dans une seule node
         Ainsi on ne répète pas plusieurs fois la même information
         Potentiellement un problème si les 2 positions sont les mêmes mais pas le nombre de coups joués car les fen seraient différents"""
-        for nodes in self.position_table.values:
+        for nodes in self.position_table.values():
             if len(nodes) <= 1:
                 continue
             first_node = nodes[0]  # La node 0 conserve tous les enfants

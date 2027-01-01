@@ -1,11 +1,7 @@
-import pytest
-
 from engine.game import Game
 from engine.notations import get_game_from_pgn
 from engine.pieces import PieceInfo
 from training.cards_set import CardSet
-
-pytestmark = pytest.mark.xfail(reason="CardSet appelle handle_transpositions : il manque () après .values")
 
 PGN = "1. e4 e5 (1... c5 2. Nf3) 2. Nf3 (2. Bc4) 2... Nc6"
 

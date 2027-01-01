@@ -27,6 +27,7 @@ class PieceInfo:
     black_king = king | black
 
     promotion_option = {knight, bishop, rook, queen}  # noqa: RUF012
+    promotion_letters = {knight: "n", bishop: "b", rook: "r", queen: "q"}  # noqa: RUF012
     piece_types = {pawn, knight, bishop, rook, queen, king}  # noqa: RUF012
     white_pieces = {white_pawn, white_knight, white_bishop, white_rook, white_queen, white_king}  # noqa: RUF012
     black_pieces = {black_pawn, black_knight, black_bishop, black_rook, black_queen, black_king}  # noqa: RUF012

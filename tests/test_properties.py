@@ -11,7 +11,12 @@ import pytest
 from hypothesis import given, settings
 
 from engine.game import Game
-from engine.notations import get_game_from_pgn, get_move_from_notation, get_notation_from_move, get_pgn_from_game
+from engine.notations import (
+    get_game_from_pgn,
+    get_move_from_notation,
+    get_notation_from_move,
+    get_pgn_from_game,
+)
 from engine.pieces import PieceInfo
 from engine.position import CurrentState, Position
 from tests.helpers import START_FENS, move_to_uci, play_random_game

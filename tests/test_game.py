@@ -1,5 +1,3 @@
-import pytest
-
 from engine.game import Game
 from engine.pieces import PieceInfo
 
@@ -76,7 +74,6 @@ def test_transposition_is_in_the_position_table():
     assert len(game.position_table[position_id]) == 2
 
 
-@pytest.mark.xfail(reason="À corriger dans handle_transpositions : il manque () après .values")
 def test_handle_transpositions_groups_the_children():
     game = game_with_transposition()
     position_id = Game.get_id_from_fen(game.current_node.parent.position_fen)

@@ -26,3 +26,7 @@ class BoardInfo:
     def row_to_symbol(row):
         """Convertit un index de rangée (0-7) en un symbole de rangée (1-8)."""
         return str(8 - row)
+
+    @staticmethod
+    def square_name(pos):
+        return BoardInfo.column_to_symbol(pos[0])+BoardInfo.row_to_symbol(pos[1])

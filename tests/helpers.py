@@ -1,5 +1,6 @@
 import chess
 
+from engine.board import BoardInfo
 from engine.pieces import PieceInfo
 from engine.position import Position
 
@@ -15,13 +16,9 @@ START_FENS = [
 ]
 
 
-def square_name(pos):
-    return "abcdefgh"[pos[0]] + str(8 - pos[1])
-
-
 def move_to_uci(move):
     """Coup du moteur -> notation UCI (e2e4, ou a7a8q pour une promotion)."""
-    return square_name(move.start_pos) + square_name(move.target_pos) + PROMOTION_LETTERS.get(move.promotion, "")
+    return BoardInfo.square_name(move.start_pos) + BoardInfo.square_name(move.target_pos) + PieceInfo.promotion_letters.get(move.promotion, "")
 
 
 def play_random_game(choices, fen=START_FENS[0]):

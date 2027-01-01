@@ -4,7 +4,7 @@ from PyQt6.QtWidgets import QApplication
 
 from engine.game import Game
 from openings.storage import load_game_from_json
-from ui.controller import GameController
+from ui.window import MainWindow
 
 START_PGN = ""
 GAME_STORAGE_PATH = "openings/games.json"
@@ -25,8 +25,8 @@ def main():
     else:
         game = load_game_from_json(GAME_STORAGE_PATH, game_number)
 
-    controller = GameController(game)
-    controller.view.show()
+    window = MainWindow(game)
+    window.show()
     sys.exit(app.exec())
  
  

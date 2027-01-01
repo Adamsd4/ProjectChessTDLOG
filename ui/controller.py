@@ -7,10 +7,11 @@ GAME_STORAGE_PATH = "openings/games.json"
 
 
 class GameController:
-    def __init__(self, game=None):
+    def __init__(self, game=None, view=None):
         
         self.game = Game() if game is None else game
-        self.view = BoardView()
+        self.view = BoardView() if view is None else view
+        self.on_change = []
 
         self.flip_side_mode = False
         self.side = PieceInfo.white

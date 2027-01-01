@@ -31,6 +31,8 @@ class GameController:
 
     def refresh(self):
         self.view.render_state(self.build_state())
+        for callback in self.on_change:
+            callback()
 
     def build_state(self) -> BoardState:
         result = None
@@ -129,3 +131,25 @@ class GameController:
 
     def flip_side(self):
         self.side = PieceInfo.black if self.side == PieceInfo.white else PieceInfo.white
+
+
+# _____________________ POUR QUAND ON RAJOUTERA LES AUTRES WIDGETS (BOUTONS, ect) ________________________________________
+
+    def go_back(self):
+        self.unselect()
+        self.game.go_backward()
+        self.refresh()
+ 
+    def go_forward(self):
+        self.unselect()
+        self.game.go_forward()
+        self.refresh()
+ 
+    def new_game(self):
+        self.game.reset_game()
+        self.unselect()
+        self.refresh()
+ 
+    def flip_board(self):
+        self.flip_side()
+        self.refresh()

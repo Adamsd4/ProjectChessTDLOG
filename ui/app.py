@@ -1,7 +1,7 @@
 import PyQt6.QtCore as core
-import PyQt6.QtGui as gui
+import PyQt6.QtGui as gui  # noqa: F401
 import PyQt6.QtWidgets as wg
-from layout_colorwidget import Color
+from layout_colorwidget import Color  # noqa: F401
 
 
 class MainWindow(wg.QMainWindow):

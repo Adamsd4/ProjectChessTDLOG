@@ -1,7 +1,7 @@
 import math
 from dataclasses import dataclass, field
 
-from PyQt6.QtCore import QPointF, QRectF, Qt, pyqtSignal
+from PyQt6.QtCore import QPointF, QRectF, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QBrush, QColor, QPainter, QPen, QPixmap, QPolygonF  # noqa: F401
 from PyQt6.QtWidgets import QFrame, QGraphicsScene, QGraphicsView
 
@@ -242,7 +242,7 @@ class BoardScene(QGraphicsScene):
 
 
 class BoardView(QGraphicsView):
-    action_requested = pyqtSignal(str)   # "flip", "back", "forward", "pgn"
+    action_requested = pyqtSignal(str)   # "flip", "back", "forward", "reset"
  
     KEY_ACTIONS = {  # noqa: RUF012
         Qt.Key.Key_F: "flip",
@@ -252,13 +252,11 @@ class BoardView(QGraphicsView):
         Qt.Key.Key_S: "store"
     }
  
-    def __init__(self, square_size: int = 100):
-        super().__init__()
-        self.setWindowTitle("Chess")
-        self.resize(800, 800)
+    def __init__(self, square_size: int = 100, parent=None):
+        super().__init__(parent)
+        self.setMinimumSize(480, 480)
  
-        # Attention : ne pas appeler cet attribut « scene » : cela masquerait
-        # la méthode QGraphicsView.scene().
+        # Attention : ne pas appeler cet attribut scene : cela masquerait la méthode QGraphicsView.scene().
         self.board_scene = BoardScene(square_size)
         self.setScene(self.board_scene)
  
@@ -268,6 +266,9 @@ class BoardView(QGraphicsView):
         self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.setFrameShape(QFrame.Shape.NoFrame)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+
+    def sizeHint(self):
+        return QSize(720, 720)
  
     def render_state(self, state: BoardState):
         self.board_scene.render_state(state)

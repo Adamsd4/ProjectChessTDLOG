@@ -23,6 +23,11 @@ class Game:
         return self.position.board
 
     @property
+    def move_color(self):
+        """Renvoie la couleur du joueur actuel"""
+        return self.position.move_color
+
+    @property
     def game_ended(self):
         """Renvoie True si le jeu est terminé (échec et mat, pat, etc.), sinon False."""
         return self.position.game_ended

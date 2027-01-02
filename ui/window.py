@@ -11,7 +11,7 @@ from PyQt6.QtWidgets import (
 from engine.game import Game
 from engine.notations import get_pgn_from_game
 from ui.board_view import BoardView
-from ui.controller import GameController
+from ui.game_controller import GameController
 
  
 class MainWindow(QWidget):

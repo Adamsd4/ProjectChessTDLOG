@@ -9,6 +9,7 @@ class CardSet:
         self.white_to_move = player_color == PieceInfo.white
         self.game = game
         self.cards = []
+        
         game.handle_transpositions()
         self.create_cards(game.initial_node)
 

@@ -47,10 +47,8 @@ class GameController:
             selected=self.selected_piece_pos,
             held=self.selected_piece_pos if self.held else None,
             valid_moves=list(self.valid_moves),
-            # marks=list(self.game.marks),
-            # arrows=list(self.game.arrows),
-            marks=[],
-            arrows=[],
+            marks=list(self.game.current_marks),
+            arrows=list(self.game.current_arrows),
             result=result,
         )
 
@@ -88,11 +86,9 @@ class GameController:
     def on_right_release(self, pos):
         if self.annotation_start_pos is not None and pos is not None:
             if self.annotation_start_pos == pos:
-                # self.game.toggle_mark(pos)
-                pass
+                self.game.toggle_mark(pos)
             else:
-                # self.game.toggle_arrow(self.annotation_start_pos, pos)
-                pass
+                self.game.toggle_arrow(self.annotation_start_pos, pos)
 
         self.annotation_start_pos = None
         self.refresh()

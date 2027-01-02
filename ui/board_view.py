@@ -2,7 +2,7 @@ import math
 from dataclasses import dataclass, field
 
 from PyQt6.QtCore import QPointF, QRectF, QSize, Qt, pyqtSignal
-from PyQt6.QtGui import QBrush, QColor, QPainter, QPen, QPixmap, QPolygonF  # noqa: F401
+from PyQt6.QtGui import QBrush, QColor, QPainter, QPen, QPixmap, QPolygonF
 from PyQt6.QtWidgets import QFrame, QGraphicsScene, QGraphicsView
 
 from engine.pieces import PieceInfo
@@ -159,6 +159,9 @@ class BoardScene(QGraphicsScene):
                 if state.held == (x, y):
                     item.setZValue(Z_HELD)
                     self._held_item = item
+
+        for start, end in state.arrows:
+            self._add_arrow(start, end)
  
         for start, end in state.arrows:
             self._add_arrow(start, end)
@@ -193,6 +196,36 @@ class BoardScene(QGraphicsScene):
             item = self.addEllipse(QRectF(c.x() - r, c.y() - r, 2 * r, 2 * r),
                                    QPen(COLORS["valid_moves"], w), QBrush(Qt.BrushStyle.NoBrush))
         item.setZValue(Z_HINT)
+
+    def _add_arrow(self, start: Square, end: Square):
+        s = self.square_size
+        c1, c2 = self._center(start), self._center(end)
+        dx, dy = c2.x() - c1.x(), c2.y() - c1.y()
+        dist = math.hypot(dx, dy)
+        if dist == 0:
+            return
+        offset = 3 * s / 8                                # la flèche démarre à côté du centre
+        dist -= offset
+        if dist < 5:
+            return
+        origin = QPointF(c1.x() + dx / (dist + offset) * offset,
+                         c1.y() + dy / (dist + offset) * offset)
+ 
+        tail_w = s / 4
+        tip_w = 2 * tail_w
+        tip_len = min(dist, tip_w * 3 / 4)
+        tail_len = dist - tip_len
+        # Flèche dessinée à l'horizontale (vers +x), puis tournée
+        poly = QPolygonF([
+            QPointF(0, -tail_w / 2), QPointF(tail_len, -tail_w / 2),
+            QPointF(tail_len, -tip_w / 2), QPointF(dist, 0),
+            QPointF(tail_len, tip_w / 2), QPointF(tail_len, tail_w / 2),
+            QPointF(0, tail_w / 2),
+        ])
+        item = self.addPolygon(poly, NO_PEN, QBrush(COLORS["arrow"]))
+        item.setPos(origin)
+        item.setRotation(math.degrees(math.atan2(dy, dx)))
+        item.setZValue(Z_ARROW)
 
     def _add_result(self, result: GameResult):
         if result.winner == PieceInfo.white:

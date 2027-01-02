@@ -33,6 +33,16 @@ class Game:
         return self.position.winner
 
     @property
+    def current_marks(self):
+        """Renvoie les marks de la node actuelle."""
+        return self.current_node.marks
+
+    @property
+    def current_arrows(self):
+        """Renvoie les arrows de la node actuelle."""
+        return self.current_node.arrows
+
+    @property
     def last_move(self):
         """Renvoie le dernier mouvement joué sous forme de tuple ((x_start, y_start), (x_target, y_target)), ou None si aucun mouvement n'a été joué."""
         move = self.current_node.previous_move
@@ -117,6 +127,18 @@ class Game:
         while self.go_forward():
             continue
 
+    def toggle_mark(self, pos):
+        if pos in self.current_marks:
+            self.current_node.marks.remove(pos)
+        else:
+            self.current_node.marks.append(pos)
+
+    def toggle_arrow(self, start, end):
+        if (start, end) in self.current_arrows:
+            self.current_node.arrows.remove((start, end))
+        else:
+            self.current_node.arrows.append((start, end))
+
     def reset_game(self):
         """Réinitialise le jeu à l'état initial."""
         self.position = Position(BoardInfo.start_pos_fen)
@@ -152,6 +174,8 @@ class Node:
         self.position_fen = position
         self.children = []
         self.previous_move = None
+        self.marks = []
+        self.arrows = []
 
     def already_in_children(self, position_fen):
         for child in self.children:

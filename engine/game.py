@@ -112,6 +112,11 @@ class Game:
         """Charge le nœud initial dans le jeu."""
         self.load_node(self.initial_node)
 
+    def load_final_node(self):
+        """Charge le nœud final dans le jeu."""
+        while self.go_forward():
+            continue
+
     def reset_game(self):
         """Réinitialise le jeu à l'état initial."""
         self.position = Position(BoardInfo.start_pos_fen)

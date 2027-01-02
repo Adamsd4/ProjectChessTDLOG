@@ -106,6 +106,12 @@ class GameController:
         elif action == "forward":
             self.unselect()
             self.game.go_forward()
+        elif action == "start":
+            self.unselect()
+            self.game.load_initial_node()
+        elif action == "final":
+            self.unselect()
+            self.game.load_final_node()
         elif action == "reset":
             if self.game.game_ended:
                 self.game.reset_game()
@@ -145,7 +151,17 @@ class GameController:
         self.unselect()
         self.game.go_forward()
         self.refresh()
- 
+
+    def go_to_start(self):
+        self.unselect()
+        self.game.load_initial_node()
+        self.refresh()
+
+    def go_to_end(self):
+        self.unselect()
+        self.game.load_final_node()
+        self.refresh()
+    
     def new_game(self):
         self.game.reset_game()
         self.unselect()

@@ -12,6 +12,7 @@ from PyQt6.QtWidgets import (
 )
 
 from engine.game import Game
+from engine.notations import get_pgn_from_game
 from ui.board_view import BoardView
 from ui.controller import GameController
 
@@ -52,6 +53,8 @@ class MainWindow(QWidget):
         # Raccourcis valables quelle que soit la zone qui a le focus
         QShortcut(QKeySequence("Left"), self, activated=self.controller.go_back)
         QShortcut(QKeySequence("Right"), self, activated=self.controller.go_forward)
+        QShortcut(QKeySequence("Up"), self, activated=self.controller.go_to_start)
+        QShortcut(QKeySequence("Down"), self, activated=self.controller.go_to_end)
         QShortcut(QKeySequence("F"), self, activated=self.controller.flip_board)
  
         # Le panneau se met à jour quand l'échiquier change
@@ -61,7 +64,7 @@ class MainWindow(QWidget):
     def update_panel(self):
         game = self.controller.game
         self.status.setText("Partie terminée" if game.game_ended else "Partie en cours")
-        self.pgn_box.setPlainText("PAS ENCORE FONCTIONNELLE")
+        self.pgn_box.setPlainText(get_pgn_from_game(game))
  
  
 def main():

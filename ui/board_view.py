@@ -248,6 +248,8 @@ class BoardView(QGraphicsView):
         Qt.Key.Key_F: "flip",
         Qt.Key.Key_Left: "back",
         Qt.Key.Key_Right: "forward",
+        Qt.Key.Key_Down: "final",
+        Qt.Key.Key_Up: "start",
         Qt.Key.Key_Space: "reset",
         Qt.Key.Key_S: "store"
     }

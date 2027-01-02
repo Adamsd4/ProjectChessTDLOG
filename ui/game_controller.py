@@ -63,9 +63,9 @@ class GameController(BoardController):
         self.refresh()
 
     def new_game(self):
-            self.game.reset_game()
-            self.unselect()
-            self.refresh()
+        self.game.reset_game()
+        self.unselect()
+        self.refresh()
      
     def flip_board(self):
         self.flip_side()

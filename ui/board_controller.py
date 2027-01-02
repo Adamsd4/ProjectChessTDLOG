@@ -36,7 +36,7 @@ class BoardController(ABC):
 
     @abstractmethod
     def on_action(self, action: str):
-        """Executes les actions demandé lorsque le joueur appuie sur une touche"""
+        """Executes les actions demandées lorsque le joueur appuie sur une touche"""
 
     def refresh(self):
         self.view.render_state(self.build_state())

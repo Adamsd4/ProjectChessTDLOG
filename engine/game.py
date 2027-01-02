@@ -59,6 +59,10 @@ class Game:
         return (self.position.search_king_color(PieceInfo.white),
                 self.position.search_king_color(PieceInfo.black))
 
+    def piece_color(self, pos):
+        """renvoie la couleur de pièce à la position pos."""
+        return PieceInfo.get_color(self.position.board[pos[0]][pos[1]])
+
     def has_piece(self, pos):
         """Vérifie si une pièce se trouve à une position donnée."""
         x, y = pos

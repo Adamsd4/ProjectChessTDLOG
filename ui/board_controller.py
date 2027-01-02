@@ -28,7 +28,7 @@ class BoardController(ABC):
 
     @abstractmethod
     def attempt_move(self, start, target):
-        """Le joueur a demandé start -> target (déjà légal). À chaque mode de décider."""
+        """Le joueur joue le coup start -> target (déjà légal). Chaque mode décide quoi faire."""
 
     @abstractmethod
     def can_select(self, pos) -> bool:

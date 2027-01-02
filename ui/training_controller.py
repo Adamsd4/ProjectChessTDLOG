@@ -36,8 +36,6 @@ class TrainingController(BoardController):
 
             move_line.append(node.previous_move)
             node = node.parent
-        move_line.reverse()
-
+        
         self.game = Game(node.position_fen)
-        for move in move_line:
-            self.game.store_move(move)
+        self.game.store_moves(reversed(move_line))

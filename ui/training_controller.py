@@ -1,14 +1,12 @@
+from engine.game import Game
 from ui.board_controller import BoardController
 
 
 class TrainingController(BoardController):
     def __init__(self, card_set, view=None):
-        super().__init__(card_set.game, view)
+        self.game = Game()
+        super().__init__(self.game, view)
         self.card_set = card_set
-
-    @property
-    def game(self):
-        return self.card_set.game
 
     @property
     def player_color(self):
@@ -22,3 +20,24 @@ class TrainingController(BoardController):
 
     def on_action(self, action):
         return
+
+    def get_new_game(self, card):
+        node = card.node
+        self.game.load_final_node()
+        previous_node = self.game.current_node
+        previous_fen = previous_node.position_fen
+
+        move_line = []
+        while node.parent != None:
+            if node.position_fen == previous_fen:
+                self.game.store_moves(reversed(move_line))
+                self.game.load_node(previous_node)
+                return
+
+            move_line.append(node.previous_move)
+            node = node.parent
+        move_line.reverse()
+
+        self.game = Game(node.position_fen)
+        for move in move_line:
+            self.game.store_move(move)

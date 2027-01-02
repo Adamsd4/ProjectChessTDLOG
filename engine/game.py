@@ -111,6 +111,10 @@ class Game:
         self.add_node(position_fen)
         self.current_node.previous_move = move
 
+    def store_moves(self, move_list):
+        for move in move_list:
+            self.store_move(move)
+
     def add_node(self, position_fen):
         """Ajoute un nœud enfant à l'état actuel du jeu."""
         new_node = Node(self.current_node, position_fen)

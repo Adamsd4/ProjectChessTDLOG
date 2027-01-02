@@ -14,15 +14,13 @@ class CardSet:
         self.create_cards(game.initial_node)
 
     def create_cards(self, node):
-        position_id = Game.get_id_from_fen(node.position_fen)
-
         if not node.children:
             return
         
         white_to_move = (node.position_fen.split(" ")[1] == "w")
         if white_to_move == self.white_to_move:
             answer_nodes = [Game.get_id_from_fen(child.position_fen) for child in node.children]
-            self.cards.append(Card(position_id, answer_nodes))
+            self.cards.append(Card(node, answer_nodes))
 
         for child in node.children:
             self.create_cards(child)

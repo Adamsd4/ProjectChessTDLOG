@@ -6,8 +6,8 @@ class Card:
     success_bonus = 10      # Bien : score + 10
     growth = 2.5            # à partir du score 20, délai * 2.5 tous les 10 points
 
-    def __init__(self, id_board, id_solutions):
-        self.id_board = id_board                 # échiquier donné (Board)
+    def __init__(self, node, id_solutions):
+        self.node = node
         self.id_solutions = id_solutions          # solution donnée (Solution)
         self.score = 0
         self.next_review = datetime.now()

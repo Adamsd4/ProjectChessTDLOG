@@ -1,8 +1,5 @@
-import sys
-
 from PyQt6.QtGui import QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
-    QApplication,
     QHBoxLayout,
     QLabel,
     QPlainTextEdit,
@@ -65,15 +62,3 @@ class MainWindow(QWidget):
         game = self.controller.game
         self.status.setText("Partie terminée" if game.game_ended else "Partie en cours")
         self.pgn_box.setPlainText(get_pgn_from_game(game))
- 
- 
-def main():
-    app = QApplication(sys.argv)
-    game = Game()
-    window = MainWindow(game)
-    window.show()
-    sys.exit(app.exec())
- 
- 
-if __name__ == "__main__":
-    main()

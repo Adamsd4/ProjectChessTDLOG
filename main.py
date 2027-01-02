@@ -19,12 +19,12 @@ def main():
     if clear_games:
         clear_json()
 
-    app = QApplication(sys.argv)
     if game_number is None:
         game = Game()
     else:
         game = load_game_from_json(GAME_STORAGE_PATH, game_number)
 
+    app = QApplication(sys.argv)
     window = MainWindow(game)
     window.show()
     sys.exit(app.exec())
